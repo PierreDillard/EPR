@@ -57,7 +57,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr" suppressHydrationWarning>
-      <body className={`${inter.className} bg-[#0A0A0A]`} suppressHydrationWarning>
+      <body className={inter.className} suppressHydrationWarning>
         <Providers>
           <ThemeProvider
             attribute="class"
@@ -66,14 +66,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             disableTransitionOnChange
           >
             <NavigationWrapper />
-            <div className="max-w-[1400px] mx-auto">
-              <main>{children}</main>
-              <Footer />
-            </div>
+            <main className="bg-gray-900 backdrop-blur-[2px]">{children}</main>
+            <Footer />
             <Toaster />
           </ThemeProvider>
           <SpeedInsights />
-          <SWRegister />
+          <SWRegister /> 
         </Providers>
       </body>
     </html>
