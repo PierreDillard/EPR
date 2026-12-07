@@ -2,17 +2,19 @@
 import SectionTitle from "@/components/sections/section-title"
 import ContactForm from "./contact-form"
 import QRCode from "./qr-code"
+import { Mail } from "lucide-react"
 
 
 export default function Contact() {
   return (
     <section id="contact" className="py-8 bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-8">
+        <div className="r mb-8">
 
            <SectionTitle 
           title="Contact"
-          color="#0A0A0A"
+          color="#00AECE"
+          icon={Mail}
           subtitle="Nous sommes à votre écoute. N'hésitez pas à nous contacter"
         />
         </div>

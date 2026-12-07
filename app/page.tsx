@@ -5,14 +5,36 @@ import Predications from "@/components/sections/predications"
 import Actualites from "@/components/sections/actualites"
 import Contact from "@/components/sections/contact"
 
-export default function Home() {
+import { getLatestMeditations } from "@/lib/meditations"
+
+
+
+export default async function Home() {
+  const meditations = await getLatestMeditations();
+  console.log("SUPABASE:", {
+    url: process.env.NEXT_PUBLIC_SUPABASE_URL,
+    anon: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+  });
+  
   return (
     <>
       <HeroBanner />
+   
       <Vision />
+      
+
+
+
+
       <Celebrations />
-      <Predications /> 
+
+
       <Actualites />
+
+
+      <Predications /> 
+
+
       <Contact />
     </>
   )

@@ -1,50 +1,48 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable react/no-unescaped-entities */
 "use client"
-import Head from "next/head"
-import { useState, useEffect } from "react"
-import { Button } from "@/components/ui/button"
+import { useState } from "react"
 import { ChevronDown } from "lucide-react"
 import Image from "next/image"
-import dynamic from 'next/dynamic'
+import { Button } from "@/components/ui/button"
+import Loading from "../ui/Loading"
+import { useMediaQuery } from "@/hooks/use-media-query"
 
 function VideoBackground() {
   const [isVideoLoaded, setIsVideoLoaded] = useState(false)
+  const [videoError, setVideoError] = useState(false)
+
+  if (videoError) return null
 
   return (
-    <div className="absolute inset-0 overflow-hidden hidden md:block">
-       <Head>
-        <title>Vision - Ensemble pour le Royaume</title>
-        <meta name="description" content="Découvrez notre vision pour rassembler des chrétiens et avancer ensemble dans le Royaume de Dieu." />
-        <meta property="og:title" content="Vision - Ensemble pour le Royaume" />
-        <meta property="og:description" content="Découvrez la vision d'ensemble pour le royaume:Atteindre, Restaurer, Libérer, Equiper, Envoyer. " />
-        <meta property="og:image" content="/og-vision.jpg" />
-        <meta property="og:video" content="/epr.mp4" />
-        <meta property="og:type" content="video.other" />
-      </Head>
+    <div className="absolute inset-0 overflow-hidden">
       <video
         autoPlay
         muted
         loop
         playsInline
+        preload="none"
         onLoadedData={() => setIsVideoLoaded(true)}
+        onError={() => setVideoError(true)}
         className={`object-cover w-full h-full transition-opacity duration-1000 ${
           isVideoLoaded ? "opacity-100" : "opacity-0"
         }`}
       >
-        <source src="epr.mp4" type="video/mp4" />
-        <track kind="captions" src="/captions.vtt" srcLang="fr" label="French" />
+        <source src="/epr.mp4" type="video/mp4" />
       </video>
       <div className="absolute inset-0 bg-black/50" />
+      {!isVideoLoaded && (
+        <div className="absolute inset-0 flex items-center justify-center">
+          <Loading />
+        </div>
+      )}
     </div>
   )
 }
 
-const DynamicVideoBackground = dynamic(() => Promise.resolve(VideoBackground), {
-  ssr: false,
-})
-
 export default function HeroBanner() {
+  const isDesktop = useMediaQuery("(min-width: 768px)")
+
   const scrollToVision = () => {
     const visionSection = document.getElementById("vision")
     visionSection?.scrollIntoView({ behavior: "smooth" })
@@ -53,21 +51,23 @@ export default function HeroBanner() {
   return (
     <div className="relative h-screen overflow-hidden">
       {/* Logo Background pour Mobile */}
-      <div className="absolute inset-0 md:hidden">
-        <div className="relative w-full h-3/5">
-          <Image
-            src="/logo1.jpeg"
-            alt="EPR Logo"
-            fill
-            className="object-contain"
-            priority
-          />
+      {!isDesktop && (
+        <div className="absolute inset-0">
+          <div className="relative w-full h-3/5">
+            <Image
+              src="/logo1.jpeg"
+              alt="EPR Logo"
+              fill
+              className="object-contain"
+              priority
+            />
+          </div>
+          <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/50 to-black/70" />
         </div>
-        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/50 to-black/70" />
-      </div>
+      )}
 
-      {/* Video Background pour Desktop */}
-      <DynamicVideoBackground />
+      {/* Video Background pour Desktop uniquement */}
+      {isDesktop && <VideoBackground />}
 
       {/* Content Container */}
       <div className="relative h-full flex flex-col items-center justify-end text-white px-4">
@@ -85,7 +85,7 @@ export default function HeroBanner() {
               onClick={scrollToVision}
               variant="outline"
               size="lg"
-              className="text-slate-400 border-white hover:bg-white hover:text-black"
+              className="text-gray-100 hover:bg-black hover:text-gray-300 bg-black hover:bg-opacity-90 rounded-2xl"
             >
               Découvrir notre vision
             </Button>

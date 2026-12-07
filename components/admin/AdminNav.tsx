@@ -1,7 +1,9 @@
 'use client';
+
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { clientSupabase } from '@/lib/supabaseClient';
 import {
   LayoutDashboard,
   Video,
@@ -10,16 +12,23 @@ import {
   LogOut,
   Menu,
   X,
-  ChevronLeft
+  ChevronLeft,
+  Sparkles
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/utils/utils";
+import { useToast } from "@/hooks/use-toast";
 
 const navigation = [
   {
     name: 'Dashboard',
     href: '/admin/dashboard',
     icon: LayoutDashboard,
+  },
+  {
+    name: 'Méditations',
+    href: '/admin/meditations',
+    icon: Sparkles,
   },
   {
     name: 'Prédications',
@@ -32,6 +41,11 @@ const navigation = [
     icon: Calendar,
   },
   {
+    name: 'Événements',
+    href: '/admin/events',
+    icon: Calendar,
+  },
+  {
     name: 'Paramètres',
     href: '/admin/settings',
     icon: Settings,
@@ -41,11 +55,42 @@ const navigation = [
 export default function AdminNav() {
   const pathname = usePathname();
   const router = useRouter();
+  const { toast } = useToast();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const isSubPage = pathname !== '/admin/dashboard';
+  const supabase = clientSupabase;
 
   const handleBack = () => {
     router.back();
+  };
+
+  const handleSignOut = async () => {
+    try {
+      setIsLoading(true);
+      const { error } = await supabase.auth.signOut();
+      if (error) {
+        throw error;
+      }
+      
+      // Redirection vers la page de connexion
+      router.push('/');
+      
+      // Notification de succès
+      toast({
+        title: "Déconnexion réussie",
+        description: "À bientôt !",
+      });
+    } catch (error) {
+      toast({
+        title: "Erreur",
+        description: "Un problème est survenu lors de la déconnexion",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+      setIsMobileMenuOpen(false);
+    }
   };
 
   return (
@@ -73,7 +118,7 @@ export default function AdminNav() {
             <div className="hidden md:flex md:items-center md:space-x-8">
               {navigation.map((item) => {
                 const Icon = item.icon;
-                const isActive = pathname === item.href;
+                const isActive = pathname.startsWith(item.href);
                 
                 return (
                   <Link
@@ -91,6 +136,18 @@ export default function AdminNav() {
                   </Link>
                 );
               })}
+              
+              {/* Bouton déconnexion desktop */}
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleSignOut}
+                disabled={isLoading}
+                className="text-red-600 hover:text-red-700 hover:bg-red-50"
+              >
+                <LogOut className="h-4 w-4 mr-2" />
+                {isLoading ? "Déconnexion..." : "Déconnexion"}
+              </Button>
             </div>
 
             {/* Menu mobile */}
@@ -142,12 +199,11 @@ export default function AdminNav() {
                   variant="ghost"
                   size="lg"
                   className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50 mt-4"
-                  onClick={() => {
-                    // Logique de déconnexion
-                  }}
+                  onClick={handleSignOut}
+                  disabled={isLoading}
                 >
                   <LogOut className="h-5 w-5 mr-3" />
-                  Déconnexion
+                  {isLoading ? "Déconnexion..." : "Déconnexion"}
                 </Button>
               </div>
             </div>

@@ -1,7 +1,6 @@
+# *
 User-agent: *
-Disallow: /unauthorized
-Disallow: /login
-
+Allow: /
 
 # Host
 Host: https://www.ensemblepourleroyaume.com
